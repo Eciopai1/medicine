@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MedCycle – Organizador de Medicação</title>
+
+    <meta name="description" content="MedCycle: Gerencie sua polifarmácia com confiança, mesmo offline." />
+    <meta name="theme-color" content="#4CAF50" />
+
+    <!-- Caminhos relativos para funcionar bem abrindo direto o arquivo -->
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/images/logo-192x192.png" />
+
+    <link rel="stylesheet" href="./assets/css/style.css" />
+  </head>
+  <body>
+    <header class="mc-header" aria-label="Cabeçalho do aplicativo MedCycle">
+      <div class="mc-header-inner">
+        <div class="mc-logo-title">
+          <div class="mc-logo" aria-hidden="true">MC</div>
+          <div>
+            <h1 class="mc-title">MedCycle</h1>
+            <p class="mc-subtitle">Organizador de medicação complexa, mesmo offline.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="mc-main">
+      <section class="mc-card" aria-labelledby="form-title">
+        <h2 id="form-title">Cadastrar medicamento</h2>
+        <form id="medicationForm" class="mc-form" autocomplete="off">
+          <div id="formErrors" class="mc-form-errors" aria-live="polite"></div>
+          <div class="mc-field">
+            <label for="nome">Nome do medicamento</label>
+            <input id="nome" name="nome" type="text" required placeholder="Ex.: Losartana" />
+          </div>
+
+          <div class="mc-field mc-field-inline">
+            <div>
+              <label for="dosagem">Dosagem</label>
+              <input id="dosagem" name="dosagem" type="number" min="0" step="0.01" required />
+            </div>
+            <div>
+              <label for="unidadeDosagem">Unidade</label>
+              <select id="unidadeDosagem" name="unidadeDosagem" required>
+                <option value="mg">mg</option>
+                <option value="ml">ml</option>
+                <option value="gotas">gotas</option>
+                <option value="comprimido">comprimido(s)</option>
+                <option value="cápsula">cápsula(s)</option>
+                <option value="UI">UI</option>
+              </select>
+            </div>
+          </div>
+
+          <fieldset class="mc-fieldset">
+            <legend>Frequência</legend>
+            <div class="mc-radio-group">
+              <label>
+                <input type="radio" name="frequenciaTipo" value="intervalo" checked />
+                A cada X horas
+              </label>
+              <label>
+                <input type="radio" name="frequenciaTipo" value="horariosFixos" />
+                Horários fixos
+              </label>
+            </div>
+
+            <div id="frequenciaIntervaloWrapper" class="mc-field">
+              <label for="frequenciaHoras">Intervalo (em horas)</label>
+              <input id="frequenciaHoras" name="frequenciaHoras" type="number" min="1" step="1" value="8" />
+            </div>
+
+            <div id="frequenciaHorariosWrapper" class="mc-field mc-field-hidden">
+              <label for="frequenciaHorarios">Horários fixos (formato 08:00; 14:00; 20:00)</label>
+              <input
+                id="frequenciaHorarios"
+                name="frequenciaHorarios"
+                type="text"
+                placeholder="Ex.: 07:00; 19:00"
+              />
+            </div>
+          </fieldset>
+
+          <div class="mc-field mc-field-inline">
+            <div>
+              <label for="duracaoDias">Duração (dias)</label>
+              <input id="duracaoDias" name="duracaoDias" type="number" min="0" placeholder="0 = contínuo" />
+            </div>
+            <div>
+              <label for="dataInicio">Data de início</label>
+              <input id="dataInicio" name="dataInicio" type="date" />
+            </div>
+          </div>
+
+          <div class="mc-field mc-field-inline">
+            <div>
+              <label for="estoqueAtual">Estoque atual</label>
+              <input id="estoqueAtual" name="estoqueAtual" type="number" min="0" value="0" />
+            </div>
+            <div>
+              <label for="alertaEstoqueBaixo">Alerta de estoque baixo</label>
+              <input id="alertaEstoqueBaixo" name="alertaEstoqueBaixo" type="number" min="0" value="0" />
+            </div>
+          </div>
+
+          <button class="mc-button primary" type="submit">Salvar medicamento</button>
+        </form>
+      </section>
+
+      <section class="mc-card" aria-labelledby="timeline-title">
+        <div class="mc-card-header">
+          <h2 id="timeline-title">Mapa visual do dia</h2>
+          <div class="mc-card-header-actions">
+            <button id="alarmToggle" class="mc-button ghost" type="button">Ativar alarmes</button>
+            <button id="refreshTimeline" class="mc-button ghost" type="button">Atualizar</button>
+          </div>
+        </div>
+        <p class="mc-help-text">
+          Veja todas as doses programadas para hoje. Use o leitor de tela para navegar pela lista.
+        </p>
+        <ul id="timelineList" class="mc-timeline" aria-label="Doses de hoje"></ul>
+      </section>
+
+      <section class="mc-card" aria-labelledby="lista-medicamentos-title">
+        <h2 id="lista-medicamentos-title">Meus medicamentos</h2>
+        <ul id="medicationsList" class="mc-list" aria-label="Lista de medicamentos cadastrados"></ul>
+      </section>
+
+      <section class="mc-card" aria-labelledby="historico-title">
+        <h2 id="historico-title">Histórico recente</h2>
+        <p class="mc-help-text">Últimas doses marcadas como tomadas neste dispositivo.</p>
+        <ul id="historyList" class="mc-list" aria-label="Histórico de doses recentes"></ul>
+      </section>
+    </main>
+
+    <div id="toastContainer" class="mc-toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+    <footer class="mc-footer">
+      <small>
+        Idealizado e desenvolvido por
+        <span class="mc-highlight">Ecio de Oliveira Santos</span>
+      </small>
+    </footer>
+
+    <script>
+      if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker
+            .register('./service-worker.js')
+            .then((registration) => {
+              console.log('Service Worker registrado com sucesso:', registration.scope);
+            })
+            .catch((error) => {
+              console.log('Falha ao registrar Service Worker:', error);
+            });
+        });
+      }
+    </script>
+
+    <script type="module" src="./assets/js/main.js"></script>
+  </body>
+</html>
+

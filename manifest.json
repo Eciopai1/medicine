@@ -1,0 +1,23 @@
+{
+  "name": "MedCycle: Organizador de Medicação Complexa",
+  "short_name": "MedCycle",
+  "description": "Gerencie sua polifarmácia com confiança, mesmo offline.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4CAF50",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/images/logo-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/images/logo-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+
